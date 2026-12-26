@@ -51,7 +51,7 @@ class LogicSubscriber(
     """A class to handle logic for consuming messages from Kafka."""
 
     __slots__ = (
-        "_connection_args",
+        "__connection_args",
         "_listener",
         "_partitions",
         "_pattern",
@@ -81,9 +81,16 @@ class LogicSubscriber(
 
         self._pattern = config.pattern
         self._listener = config.listener
-        self._connection_args = config.connection_args
+        self.__connection_args = config.connection_args
 
         self.consumer = None
+
+    @property
+    def _connection_args(self) -> dict[str, Any]:
+        return {
+            **self.__connection_args,
+            "enable_auto_commit": self._subscriber_config.ack_first,
+        }
 
     @overload
     def __call__(

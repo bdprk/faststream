@@ -78,6 +78,13 @@ class LogicSubscriber(
         self.consumer = None
         self.polling_interval = config.polling_interval
 
+    @property
+    def _connection_data(self) -> dict[str, Any]:
+        return {
+            **self.__connection_data,
+            "enable_auto_commit": self._subscriber_config.ack_first,
+        }
+
     @overload
     def __call__(
         self,
@@ -154,7 +161,7 @@ class LogicSubscriber(
             partitions=self.partitions,
             group_id=self.group_id,
             client_id=self.client_id,
-            **self.__connection_data,
+            **self._connection_data,
         )
         self.parser._setup(consumer)
         await consumer.start()
